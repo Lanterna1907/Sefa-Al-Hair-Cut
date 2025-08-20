@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Berber Randevu</title>
+<style>
+  body { font-family: Arial, sans-serif; background:#f8f8f8; display:flex; justify-content:center; align-items:center; min-height:100vh; margin:0; }
+  .container { background:#fff; padding:30px; border-radius:10px; box-shadow:0 0 20px rgba(0,0,0,0.1); width:100%; max-width:400px; }
+  h2 { text-align:center; margin-bottom:20px; color:#333; }
+  label { display:block; margin-top:10px; color:#555; }
+  input, select, textarea, button { width:100%; padding:10px; margin-top:5px; border-radius:5px; border:1px solid #ccc; box-sizing:border-box; }
+  button { background:#ff4d4d; color:#fff; border:none; cursor:pointer; margin-top:20px; font-size:16px; }
+  button:hover { background:#ff1a1a; }
+  .message { margin-top:15px; text-align:center; }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <h2>Berber Randevu Formu</h2>
+  <form id="randevuForm">
+    <label>Ad Soyad</label>
+    <input type="text" name="fullName" required>
+
+    <label>Telefon</label>
+    <input type="tel" name="phone" required>
+
+    <label>Hizmet</label>
+    <select name="service" required>
+      <option value="">Seçiniz</option>
+      <option value="Saç Kesim">Saç Kesim</option>
+      <option value="Sakal">Sakal</option>
+      <option value="Saç + Sakal">Saç + Sakal</option>
+    </select>
+
+    <label>Tarih</label>
+    <input type="date" name="date" required>
+
+    <label>Saat</label>
+    <input type="time" name="time" required>
+
+    <label>Not (opsiyonel)</label>
+    <textarea name="note"></textarea>
+
+    <button type="submit">Randevu Al</button>
+    <div class="message" id="msg"></div>
+  </form>
+</div>
+
+<script>
+  const API_BASE = "https://script.google.com/macros/s/AKfycbz4jXlxsu6gU4-tFnsQAlNn0I4BGVvY9wRdBy0-2agXNPAkRp8fnIpWNEvTTtMaEbP9/exec"; // Apps Script URL
+  const form = document.getElementById("randevuForm");
+  const msg = document.getElementById("msg");
+
+  form.addEventListener("submit", e => {
+    e.preventDefault();
+    const formData = new FormData(form);
+    const data = {};
+    formData.forEach((v,k)=>data[k]=v);
+
+    fetch(API_BASE, {
+      method: "POST",
+      body: JSON.stringify(data)
+    })
+    .then(res=>res.json())
+    .then(res=>{
+      if(res.success){
+        msg.style.color="green";
+        msg.innerText="Randevunuz alındı!";
+        form.reset();
+      } else {
+        msg.style.color="red";
+        msg.innerText="Hata: "+res.message;
+      }
+    })
+    .catch(err=>{
+      msg.style.color="red";
+      msg.innerText="Sunucuya ulaşılamıyor.";
+      console.error(err);
+    });
+  });
+</script>
+
+</body>
+</html>

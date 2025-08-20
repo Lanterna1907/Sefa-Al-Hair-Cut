@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Berber Admin Panel</title>
+<style>
+  body { font-family: Arial, sans-serif; background:#f0f0f0; margin:0; padding:20px; }
+  .container { max-width:800px; margin:auto; background:#fff; padding:20px; border-radius:10px; box-shadow:0 0 20px rgba(0,0,0,0.1); }
+  h2 { text-align:center; color:#333; }
+  table { width:100%; border-collapse:collapse; margin-top:20px; }
+  th, td { border:1px solid #ccc; padding:10px; text-align:center; }
+  th { background:#eee; }
+  button { padding:5px 10px; border:none; border-radius:5px; cursor:pointer; }
+  .onayla { background:#4CAF50; color:#fff; }
+  .iptal { background:#f44336; color:#fff; }
+  #login { text-align:center; margin-top:50px; }
+  #login input { padding:10px; width:200px; }
+  #login button { padding:10px 20px; margin-left:10px; }
+  #msg { margin-top:10px; color:red; }
+</style>
+</head>
+<body>
+
+<div class="container" id="panel" style="display:none;">
+  <h2>Berber Admin Paneli</h2>
+  <table id="randevuTable">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Ad Soyad</th>
+        <th>Telefon</th>
+        <th>Hizmet</th>
+        <th>Tarih</th>
+        <th>Saat</th>
+        <th>Not</th>
+        <th>Durum</th>
+        <th>İşlem</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+</div>
+
+<div id="login">
+  <h2>Admin Girişi</h2>
+  <input type="password" id="tokenInput" placeholder="Şifre">
+  <button onclick="login()">Giriş</button>
+  <div id="msg"></div>
+</div>
+
+<script>
+  const API_BASE = "https://script.google.com/macros/s/AKfycbz4jXlxsu6gU4-tFnsQAlNn0I4BGVvY9wRdBy0-2agXNPAkRp8fnIpWNEvTTtMaEbP9/exec"; // Apps Script URL
+  const ADMIN_TOKEN = "1234resul"; // Admin şifresi, Apps Script ile aynı olmalı
+
+  const panel = document.getElementById("panel");
+  const loginDiv = document.getElementById("login");
+  const msg = document.getElementById("msg");
+  const tbody = document.querySelector("#randevuTable tbody");
+
+  function login(){
+    const token = document.getElementById("tokenInput").value;
+    if(token === ADMIN_TOKEN){
+      loginDiv.style.display = "none";
+      panel.style.display = "block";
+      loadRandevular();
+    } else {
+      msg.innerText = "Şifre yanlış!";
+    }
+  }
+
+  function loadRandevular(){
+    fetch(API_BASE)
+    .then(res=>res.json())
+    .then(data=>{
+      tbody.innerHTML = "";
+      data.data.reverse().forEach(r=>{
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${r.ID}</td>
+          <td>${r.AdSoyad}</td>
+          <td>${r.Telefon}</td>
+          <td>${r.Hizmet}</td>
+          <td>${r.Tarih}</td>
+          <td>${r.Saat}</td>
+          <td>${r.Not}</td>
+          <td>${r.Durum}</td>
+          <td>
+            <button class="onayla" onclick="updateRandevu('${r.ID}','onayla')">Onayla</button>
+            <button class="iptal" onclick="updateRandevu('${r.ID}','iptal')">İptal</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    });
+  }
+
+  function updateRandevu(id, action){
+    fetch(API_BASE, {
+      method:"POST",
+      body: JSON.stringify({action, id, token:ADMIN_TOKEN})
+    })
+    .then(res=>res.json())
+    .then(res=>{
+      if(res.success){
+        loadRandevular();
+      } else {
+        alert("Hata: " + res.message);
+      }
+    });
+  }
+</script>
+
+</body>
+</html>
